@@ -120,8 +120,8 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onBackTo
               Default Credentials Notice:
             </span>
             <p className="text-neutral-400">
-              Default owner credentials: <strong className="text-white">shriyash</strong> /{' '}
-              <strong className="text-white">shriyash2026</strong>. You can change your password anytime inside the Settings tab.
+              Default owner credentials: <strong className="text-white">shriyash</strong>{' '}
+              <strong className="text-white"></strong>. You can change your password anytime inside the Settings tab.
             </p>
           </div>
         </div>

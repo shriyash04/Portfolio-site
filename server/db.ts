@@ -4,6 +4,13 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
+const adminUsername = process.env.ADMIN_USERNAME;
+const adminPassword = process.env.ADMIN_PASSWORD;
+
+if (!adminUsername || !adminPassword) {
+  throw new Error('ADMIN_USERNAME and ADMIN_PASSWORD must be configured');
+}
+
 export interface StoredProject {
   id: string;
   slug: string;
@@ -138,11 +145,11 @@ export interface PortfolioDatabase {
 }
 
 // Initial seed data based on the portfolio brief
-const defaultPasswordHash = bcrypt.hashSync(process.env.ADMIN_PASSWORD || 'Shri@3159*#432617', 10);
+const defaultPasswordHash = bcrypt.hashSync(adminPassword, 10);
 
 export const DEFAULT_DB: PortfolioDatabase = {
   adminUser: {
-    username: process.env.ADMIN_USERNAME || 'shriyashkhot04@gmail.com',
+    username: adminUsername,
     passwordHash: defaultPasswordHash,
   },
   settings: {
@@ -869,7 +876,7 @@ class SupabaseDatabaseManager {
       }
 
       // 5. Admin user check & seed
-      const adminUsername = process.env.ADMIN_USERNAME || 'shriyashkhot04@gmail.com';
+      
       const { data: adminData, error: adminErr } = await this.supabase
         .from('admin_users')
         .select('username')
@@ -880,7 +887,7 @@ class SupabaseDatabaseManager {
         console.log('[Supabase] Seeding admin user account into PostgreSQL...');
         await this.supabase.from('admin_users').insert({
           username: adminUsername,
-          password_hash: bcrypt.hashSync(process.env.ADMIN_PASSWORD || 'Shri@3159*#432617', 10),
+          password_hash: defaultPasswordHash,
           updated_at: new Date().toISOString(),
         });
       }
@@ -896,7 +903,7 @@ class SupabaseDatabaseManager {
 
   // --- Auth operations ---
   public async getAdminUser(): Promise<{ username: string; passwordHash: string; lastLogin?: string }> {
-    const adminUsername = process.env.ADMIN_USERNAME || 'shriyashkhot04@gmail.com';
+    
 
     if (this.supabase) {
       try {
@@ -922,7 +929,7 @@ class SupabaseDatabaseManager {
   }
 
   public async updateAdminPassword(newPasswordHash: string): Promise<void> {
-    const adminUsername = process.env.ADMIN_USERNAME || 'shriyashkhot04@gmail.com';
+    
 
     if (this.supabase) {
       try {
@@ -940,7 +947,7 @@ class SupabaseDatabaseManager {
   }
 
   public async recordAdminLogin(): Promise<void> {
-    const adminUsername = process.env.ADMIN_USERNAME || 'shriyashkhot04@gmail.com';
+    
     const now = new Date().toISOString();
 
     if (this.supabase) {

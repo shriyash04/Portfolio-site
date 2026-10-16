@@ -1,13 +1,16 @@
-import { Project, Service, ProcessStep } from '../types';
+import { Project, Service, ProcessStep, PersonalInfo } from '../types';
 
-export const PERSONAL_INFO = {
+export const PERSONAL_INFO: PersonalInfo = {
   name: 'Shriyash Khot',
   role: 'Freelance Web Designer & Frontend Developer',
   domain: 'shriyashkhot.in',
   email: 'shriyashkhot04@gmail.com',
-  githubUrl: 'https://github.com/shriyashkhot',
-  linkedinUrl: 'https://linkedin.com/in/shriyashkhot',
-  whatsappUrl: 'https://wa.me/?text=Hi%20Shriyash,%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20discuss%20a%20website%20project.',
+  phone: '+91 9119432617',
+  githubUrl: 'https://github.com/shriyash04',
+  linkedinUrl: 'https://www.linkedin.com/in/shriyash-khot/',
+  whatsappUrl: 'https://wa.me/919119432617?text=Hi%20Shriyash,%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20discuss%20a%20website%20project.',
+  instagramUrl: 'https://www.instagram.com/shriyash_khot_/',
+  instagramHandle: 'shriyash_khot_',
   location: 'India · Available for global clients',
   availability: 'Accepting select new projects',
   headline: 'I design and build modern, high-quality websites for businesses that want a stronger online presence and more enquiries.',
@@ -84,8 +87,8 @@ export const PROJECTS: Project[] = [
       'Sticky sample tray summary optimized for thumb reach',
       'Zero layout shift across desktop, tablet, and mobile screens',
     ],
-    liveDemoUrl: '#live-preview',
-    githubUrl: 'https://github.com/shriyashkhot/aarav-textiles-concept',
+    liveDemoUrl: 'https://aarav-textiles-website.vercel.app/',
+    githubUrl: 'https://github.com/shriyash04/aarav-textiles-website',
     deliverables: [
       'B2B Information Architecture',
       'Responsive Web Design',

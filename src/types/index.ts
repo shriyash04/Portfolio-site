@@ -1,4 +1,21 @@
-export type PageView = 'home' | 'work' | 'case-study' | 'services' | 'about' | 'contact';
+export type PageView = 'home' | 'work' | 'case-study' | 'services' | 'about' | 'contact' | 'admin';
+
+export interface PersonalInfo {
+  name: string;
+  role: string;
+  domain: string;
+  email: string;
+  phone: string;
+  githubUrl: string;
+  linkedinUrl: string;
+  whatsappUrl: string;
+  instagramUrl: string;
+  instagramHandle: string;
+  location: string;
+  availability: string;
+  headline: string;
+  tagline: string;
+}
 
 export interface Project {
   id: string;

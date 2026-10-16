@@ -88,10 +88,60 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({
           <p className="text-lg sm:text-xl text-neutral-300 font-medium max-w-2xl">
             {project.subtitle}
           </p>
+
+          {/* Quick Action Bar */}
+          <div className="pt-2 flex flex-wrap items-center gap-3">
+            {project.liveDemoUrl &&
+            (project.liveDemoUrl.startsWith('http://') || project.liveDemoUrl.startsWith('https://')) ? (
+              <motion.a
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                href={project.liveDemoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 hover:text-emerald-200 border border-emerald-500/30 hover:border-emerald-500/50 font-semibold text-xs rounded-md transition-all flex items-center gap-2 cursor-pointer shadow-sm shadow-emerald-950/40"
+              >
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span>See Live Website</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </motion.a>
+            ) : (
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => setShowSandbox(true)}
+                className="px-4 py-2 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 hover:text-emerald-200 border border-emerald-500/30 hover:border-emerald-500/50 font-semibold text-xs rounded-md transition-all flex items-center gap-2 cursor-pointer shadow-sm shadow-emerald-950/40"
+              >
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span>See Live Prototype</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </motion.button>
+            )}
+
+            <button
+              onClick={() => setShowSandbox(!showSandbox)}
+              className="px-4 py-2 bg-white/10 hover:bg-white/15 text-white font-medium text-xs rounded-md border border-white/10 transition-colors flex items-center gap-1.5 cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+              <span>{showSandbox ? 'Hide Sandbox' : 'Test Interactive Sandbox'}</span>
+            </button>
+
+            {project.githubUrl && (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2 bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white font-medium text-xs rounded-md border border-white/10 transition-colors flex items-center gap-1.5"
+              >
+                <Github className="w-3.5 h-3.5" />
+                <span>View Source</span>
+              </a>
+            )}
+          </div>
         </div>
 
         {/* Meta Bar */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-4 border-y border-white/[0.06] text-xs font-mono">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 py-4 border-y border-white/[0.06] text-xs font-mono">
           <div>
             <span className="text-neutral-500 block text-[10px]">CATEGORY</span>
             <span className="text-neutral-200 font-sans">{project.category}</span>
@@ -102,7 +152,30 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({
           </div>
           <div>
             <span className="text-neutral-500 block text-[10px]">ROLE</span>
-            <span className="text-neutral-200 font-sans">Design & Frontend Engineering</span>
+            <span className="text-neutral-200 font-sans">Design & Frontend</span>
+          </div>
+          <div>
+            <span className="text-neutral-500 block text-[10px]">LIVE DEMO</span>
+            {project.liveDemoUrl &&
+            (project.liveDemoUrl.startsWith('http://') || project.liveDemoUrl.startsWith('https://')) ? (
+              <a
+                href={project.liveDemoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-emerald-400 hover:text-emerald-300 flex items-center gap-1 font-sans underline font-medium"
+              >
+                <span>Visit Live Site</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            ) : (
+              <button
+                onClick={() => setShowSandbox(true)}
+                className="text-emerald-400 hover:text-emerald-300 flex items-center gap-1 font-sans underline font-medium cursor-pointer"
+              >
+                <span>Interactive UI</span>
+                <Sparkles className="w-3 h-3 text-amber-400" />
+              </button>
+            )}
           </div>
           <div>
             <span className="text-neutral-500 block text-[10px]">CODEBASE</span>
@@ -135,15 +208,30 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({
             referrerPolicy="no-referrer"
           />
         </div>
-        <div className="flex items-center justify-between text-xs text-neutral-500">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-500">
           <span>{project.title} — Flagship Visual Concept Showcase</span>
-          <button
-            onClick={() => setShowSandbox(!showSandbox)}
-            className="text-white hover:underline flex items-center gap-1 cursor-pointer font-medium"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>{showSandbox ? 'Hide Interactive Sandbox' : 'Test Interactive Prototype'}</span>
-          </button>
+          <div className="flex items-center gap-4">
+            {project.liveDemoUrl &&
+            (project.liveDemoUrl.startsWith('http://') || project.liveDemoUrl.startsWith('https://')) && (
+              <a
+                href={project.liveDemoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-emerald-400 hover:text-emerald-300 hover:underline flex items-center gap-1 font-medium"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span>See Live Site</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            )}
+            <button
+              onClick={() => setShowSandbox(!showSandbox)}
+              className="text-white hover:underline flex items-center gap-1 cursor-pointer font-medium"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+              <span>{showSandbox ? 'Hide Interactive Sandbox' : 'Test Interactive Prototype'}</span>
+            </button>
+          </div>
         </div>
       </motion.div>
 

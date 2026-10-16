@@ -12,6 +12,8 @@ import {
   Layers,
   Sparkles,
   MessageSquare,
+  Instagram,
+  Phone,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 
@@ -93,7 +95,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             </div>
           </div>
 
-          <div className="pt-4 flex items-center gap-4">
+          <div className="pt-4 flex flex-wrap items-center gap-3">
             <motion.a
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.95 }}
@@ -102,6 +104,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
               rel="noopener noreferrer"
               className="p-2.5 bg-white/5 hover:bg-white/10 rounded-lg text-neutral-300 hover:text-white transition-colors"
               aria-label="GitHub Profile"
+              title="GitHub"
             >
               <Github className="w-4 h-4" />
             </motion.a>
@@ -111,17 +114,57 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
               href={personalInfo.linkedinUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2.5 bg-white/5 hover:bg-white/10 rounded-lg text-neutral-300 hover:text-white transition-colors"
+              className="p-2.5 bg-white/5 hover:bg-white/10 rounded-lg text-neutral-300 hover:text-sky-400 transition-colors"
               aria-label="LinkedIn Profile"
+              title="LinkedIn"
             >
               <Linkedin className="w-4 h-4" />
             </motion.a>
+            {personalInfo.instagramUrl && (
+              <motion.a
+                whileHover={{ scale: 1.08 }}
+                whileTap={{ scale: 0.95 }}
+                href={personalInfo.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2.5 bg-white/5 hover:bg-white/10 rounded-lg text-neutral-300 hover:text-pink-400 transition-colors"
+                aria-label="Instagram Profile"
+                title="Instagram: @shriyash_khot_"
+              >
+                <Instagram className="w-4 h-4" />
+              </motion.a>
+            )}
+            <motion.a
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.95 }}
+              href={personalInfo.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-2.5 bg-white/5 hover:bg-white/10 rounded-lg text-neutral-300 hover:text-emerald-400 transition-colors"
+              aria-label="WhatsApp Chat"
+              title="WhatsApp: 9119432617"
+            >
+              <MessageSquare className="w-4 h-4" />
+            </motion.a>
+            {personalInfo.phone && (
+              <motion.a
+                whileHover={{ scale: 1.08 }}
+                whileTap={{ scale: 0.95 }}
+                href={`tel:${personalInfo.phone.replace(/[^+\d]/g, '')}`}
+                className="p-2.5 bg-white/5 hover:bg-white/10 rounded-lg text-neutral-300 hover:text-emerald-400 transition-colors"
+                aria-label="Direct Phone"
+                title={`Call ${personalInfo.phone}`}
+              >
+                <Phone className="w-4 h-4" />
+              </motion.a>
+            )}
             <motion.a
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.95 }}
               href={`mailto:${personalInfo.email}`}
               className="p-2.5 bg-white/5 hover:bg-white/10 rounded-lg text-neutral-300 hover:text-white transition-colors"
               aria-label="Direct Email"
+              title="Send Email"
             >
               <Mail className="w-4 h-4" />
             </motion.a>

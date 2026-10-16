@@ -20,6 +20,9 @@ interface WorkPageProps {
   onOpenCaseStudy: (projectId: string) => void;
 }
 
+const isExternalUrl = (url?: string) =>
+  Boolean(url && (url.startsWith('http://') || url.startsWith('https://')));
+
 export const WorkPage: React.FC<WorkPageProps> = ({ onNavigate, onOpenCaseStudy }) => {
   const { projects } = usePortfolio();
   const [activeProjectTab, setActiveProjectTab] = useState<string>('all');
@@ -150,6 +153,37 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onNavigate, onOpenCaseStudy 
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">
+                {isExternalUrl(project.liveDemoUrl) ? (
+                  <motion.a
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    href={project.liveDemoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3.5 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 hover:text-emerald-200 border border-emerald-500/30 hover:border-emerald-500/50 text-xs font-semibold rounded-md transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
+                    title={`Visit live website for ${project.title}`}
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span>See Live</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </motion.a>
+                ) : (
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => {
+                      setPreviewProjectId(project.id);
+                      window.scrollTo({ top: 300, behavior: 'smooth' });
+                    }}
+                    className="px-3.5 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 hover:text-emerald-200 border border-emerald-500/30 hover:border-emerald-500/50 text-xs font-semibold rounded-md transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
+                    title={`Launch live concept prototype for ${project.title}`}
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span>See Live</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </motion.button>
+                )}
+
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
@@ -160,7 +194,7 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onNavigate, onOpenCaseStudy 
                   className="px-3.5 py-1.5 bg-white/10 hover:bg-white/15 text-white text-xs font-medium rounded-md border border-white/10 transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Launch Interactive Sandbox</span>
+                  <span>Interactive Sandbox</span>
                 </motion.button>
                 <motion.button
                   whileHover={{ scale: 1.02 }}
@@ -171,15 +205,17 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onNavigate, onOpenCaseStudy 
                   <span>Case Study</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </motion.button>
-                <a
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 text-neutral-400 hover:text-white hover:bg-white/5 rounded-md transition-colors"
-                  aria-label="GitHub Source"
-                >
-                  <Github className="w-4 h-4" />
-                </a>
+                {project.githubUrl && (
+                  <a
+                    href={project.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-2 text-neutral-400 hover:text-white hover:bg-white/5 rounded-md transition-colors"
+                    aria-label="GitHub Source"
+                  >
+                    <Github className="w-4 h-4" />
+                  </a>
+                )}
               </div>
             </div>
 
@@ -293,7 +329,36 @@ export const WorkPage: React.FC<WorkPageProps> = ({ onNavigate, onOpenCaseStudy 
 
             {/* Bottom Card CTA */}
             <div className="pt-6 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
+                {isExternalUrl(project.liveDemoUrl) ? (
+                  <motion.a
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    href={project.liveDemoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-2 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 hover:text-emerald-200 border border-emerald-500/30 hover:border-emerald-500/50 font-semibold text-xs rounded-md transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span>See Live</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </motion.a>
+                ) : (
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => {
+                      setPreviewProjectId(project.id);
+                      window.scrollTo({ top: 350, behavior: 'smooth' });
+                    }}
+                    className="px-4 py-2 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 hover:text-emerald-200 border border-emerald-500/30 hover:border-emerald-500/50 font-semibold text-xs rounded-md transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span>See Live</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </motion.button>
+                )}
+
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}

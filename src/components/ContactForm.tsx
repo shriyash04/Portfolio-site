@@ -11,6 +11,9 @@ import {
   Clock,
   ShieldCheck,
   Phone,
+  Github,
+  Linkedin,
+  Instagram,
 } from 'lucide-react';
 
 interface ContactFormProps {
@@ -35,6 +38,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialService }) => {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copiedPhone, setCopiedPhone] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -80,6 +84,12 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialService }) => {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const handleCopyPhone = () => {
+    navigator.clipboard.writeText(personalInfo.phone || '9119432617');
+    setCopiedPhone(true);
+    setTimeout(() => setCopiedPhone(false), 2000);
+  };
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
       {/* Col 1: Context & Direct Contact Channels */}
@@ -120,6 +130,63 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialService }) => {
 
         {/* Direct Channels */}
         <div className="space-y-3 pt-2">
+          {/* Direct Phone / Call block */}
+          {personalInfo.phone && (
+            <div className="p-4 bg-[#111317] border border-white/[0.08] hover:border-white/20 rounded-xl flex items-center justify-between gap-3 transition-colors">
+              <div className="flex items-center gap-3 overflow-hidden">
+                <div className="p-2.5 bg-emerald-500/10 text-emerald-400 rounded-lg shrink-0">
+                  <Phone className="w-4 h-4" />
+                </div>
+                <div className="truncate">
+                  <span className="block text-[11px] text-neutral-500 font-mono">DIRECT LINE / CALL</span>
+                  <a
+                    href={`tel:${personalInfo.phone.replace(/[^+\d]/g, '')}`}
+                    className="text-sm font-semibold text-white hover:underline truncate block"
+                  >
+                    {personalInfo.phone}
+                  </a>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleCopyPhone}
+                className="px-2.5 py-1.5 bg-white/5 hover:bg-white/10 text-xs text-neutral-300 hover:text-white rounded-md transition-colors flex items-center gap-1.5 shrink-0 border border-white/[0.06] cursor-pointer"
+                title="Copy phone number"
+              >
+                {copiedPhone ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <span className="text-emerald-400">Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>Copy</span>
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+
+          {/* WhatsApp CTA */}
+          <a
+            href={personalInfo.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="p-4 bg-[#111317] hover:bg-[#15191F] border border-white/[0.08] hover:border-emerald-500/30 rounded-xl flex items-center justify-between transition-all group"
+          >
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 bg-emerald-500/10 text-emerald-400 rounded-lg group-hover:scale-105 transition-transform shrink-0">
+                <MessageSquare className="w-4 h-4" />
+              </div>
+              <div>
+                <span className="block text-[11px] text-emerald-400 font-mono">FAST TRACK · WHATSAPP</span>
+                <span className="text-sm font-semibold text-white">Chat on WhatsApp ({personalInfo.phone || '9119432617'})</span>
+              </div>
+            </div>
+            <ArrowUpRight className="w-4 h-4 text-neutral-400 group-hover:text-emerald-400 transition-colors" />
+          </a>
+
           {/* Email block */}
           <div className="p-4 bg-[#111317] border border-white/[0.08] rounded-xl flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 overflow-hidden">
@@ -137,6 +204,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialService }) => {
               </div>
             </div>
             <button
+              type="button"
               onClick={handleCopyEmail}
               className="px-2.5 py-1.5 bg-white/5 hover:bg-white/10 text-xs text-neutral-300 hover:text-white rounded-md transition-colors flex items-center gap-1.5 shrink-0 border border-white/[0.06] cursor-pointer"
               title="Copy email to clipboard"
@@ -155,24 +223,46 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialService }) => {
             </button>
           </div>
 
-          {/* WhatsApp CTA */}
-          <a
-            href={personalInfo.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-4 bg-[#111317] hover:bg-[#15191F] border border-white/[0.08] hover:border-emerald-500/30 rounded-xl flex items-center justify-between transition-all group"
-          >
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-emerald-500/10 text-emerald-400 rounded-lg group-hover:scale-105 transition-transform shrink-0">
-                <MessageSquare className="w-4 h-4" />
-              </div>
-              <div>
-                <span className="block text-[11px] text-emerald-400 font-mono">FAST TRACK</span>
-                <span className="text-sm font-semibold text-white">Chat on WhatsApp</span>
-              </div>
+          {/* Social Profiles Grid */}
+          <div className="p-4 bg-[#111317] border border-white/[0.08] rounded-xl space-y-3">
+            <span className="block text-[11px] text-neutral-500 font-mono">SOCIAL & CHANNELS</span>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <a
+                href={personalInfo.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2.5 bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.06] hover:border-white/20 rounded-lg flex items-center gap-2 text-xs text-neutral-300 hover:text-white transition-all group"
+              >
+                <Github className="w-4 h-4 text-neutral-400 group-hover:text-white shrink-0" />
+                <span className="truncate">GitHub</span>
+                <ArrowUpRight className="w-3 h-3 ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
+              </a>
+
+              <a
+                href={personalInfo.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2.5 bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.06] hover:border-white/20 rounded-lg flex items-center gap-2 text-xs text-neutral-300 hover:text-white transition-all group"
+              >
+                <Linkedin className="w-4 h-4 text-sky-400 group-hover:text-sky-300 shrink-0" />
+                <span className="truncate">LinkedIn</span>
+                <ArrowUpRight className="w-3 h-3 ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
+              </a>
+
+              {personalInfo.instagramUrl && (
+                <a
+                  href={personalInfo.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-2.5 bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.06] hover:border-pink-500/30 rounded-lg flex items-center gap-2 text-xs text-neutral-300 hover:text-pink-300 transition-all group"
+                >
+                  <Instagram className="w-4 h-4 text-pink-400 group-hover:text-pink-300 shrink-0" />
+                  <span className="truncate">Instagram</span>
+                  <ArrowUpRight className="w-3 h-3 ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
+                </a>
+              )}
             </div>
-            <ArrowUpRight className="w-4 h-4 text-neutral-400 group-hover:text-emerald-400 transition-colors" />
-          </a>
+          </div>
         </div>
       </div>
 

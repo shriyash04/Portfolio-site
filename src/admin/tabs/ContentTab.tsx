@@ -576,6 +576,42 @@ export const ContentTab: React.FC<ContentTabProps> = ({ onNotify, onContentUpdat
                 />
               </div>
 
+              <div className="space-y-1">
+                <label className="text-neutral-300 font-medium">Direct Phone / Call</label>
+                <input
+                  type="text"
+                  value={content.personalInfo.phone || ''}
+                  onChange={(e) =>
+                    setContent({
+                      ...content,
+                      personalInfo: { ...content.personalInfo, phone: e.target.value },
+                    })
+                  }
+                  placeholder="+91 9119432617"
+                  className="w-full p-2.5 bg-[#181B22] border border-white/10 rounded text-white"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-neutral-300 font-medium">Instagram URL</label>
+                <input
+                  type="text"
+                  value={content.personalInfo.instagramUrl || ''}
+                  onChange={(e) =>
+                    setContent({
+                      ...content,
+                      personalInfo: {
+                        ...content.personalInfo,
+                        instagramUrl: e.target.value,
+                        instagramHandle: e.target.value.replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/\/$/, ''),
+                      },
+                    })
+                  }
+                  placeholder="https://www.instagram.com/shriyash_khot_/"
+                  className="w-full p-2.5 bg-[#181B22] border border-white/10 rounded text-white"
+                />
+              </div>
+
               <div className="space-y-1 sm:col-span-2">
                 <label className="text-neutral-300 font-medium">WhatsApp Link</label>
                 <input

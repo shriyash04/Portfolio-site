@@ -52,44 +52,104 @@ function PortfolioApp() {
     verifyAuth();
   }, []);
 
-  // Synchronize with URL hash for proper browser history & direct linking
+  // Synchronize with URL path & history for clean URLs (no #) & direct linking
   useEffect(() => {
-    const parseHash = () => {
+    const parseUrl = () => {
+      const pathname = window.location.pathname.toLowerCase();
       const hash = window.location.hash.replace('#', '').toLowerCase();
-      if (hash.startsWith('admin')) {
+
+      // Priority 1: Admin route (/admin or legacy /#admin)
+      if (pathname === '/admin' || pathname.startsWith('/admin/') || hash.startsWith('admin')) {
         setCurrentPage('admin');
         verifyAuth();
-      } else if (!hash || hash === 'home') {
-        setCurrentPage('home');
-        trackPageView('/home');
-      } else if (hash.startsWith('case-study/')) {
-        const id = hash.replace('case-study/', '');
+        if (hash.startsWith('admin') || window.location.hash) {
+          window.history.replaceState(null, '', '/admin');
+        }
+        return;
+      }
+
+      // Priority 2: Case study routes
+      if (pathname.startsWith('/case-study/') || hash.startsWith('case-study/')) {
+        const id = pathname.startsWith('/case-study/')
+          ? pathname.replace('/case-study/', '').split('/')[0]
+          : hash.replace('case-study/', '').split('/')[0];
         setSelectedProjectId(id || 'aarav-textiles');
         setCurrentPage('case-study');
         trackPageView(`/case-study/${id}`, id);
-      } else if (hash === 'work') {
+        if (hash.startsWith('case-study/')) {
+          window.history.replaceState(null, '', `/case-study/${id}`);
+        }
+        return;
+      }
+
+      // Priority 3: Work route
+      if (pathname === '/work' || hash === 'work') {
         setCurrentPage('work');
         trackPageView('/work');
-      } else if (hash === 'services') {
+        if (hash === 'work') {
+          window.history.replaceState(null, '', '/work');
+        }
+        return;
+      }
+
+      // Priority 4: Services route
+      if (
+        pathname === '/services' ||
+        pathname.startsWith('/services/') ||
+        hash === 'services' ||
+        hash.startsWith('services/')
+      ) {
+        const sId = pathname.startsWith('/services/')
+          ? pathname.replace('/services/', '').split('/')[0]
+          : hash.startsWith('services/')
+          ? hash.replace('services/', '').split('/')[0]
+          : null;
+        if (sId) {
+          setSelectedServiceId(sId);
+        }
         setCurrentPage('services');
         trackPageView('/services');
-      } else if (hash === 'about') {
+        if (hash.startsWith('services')) {
+          window.history.replaceState(null, '', sId ? `/services/${sId}` : '/services');
+        }
+        return;
+      }
+
+      // Priority 5: About route
+      if (pathname === '/about' || hash === 'about') {
         setCurrentPage('about');
         trackPageView('/about');
-      } else if (hash === 'contact') {
+        if (hash === 'about') {
+          window.history.replaceState(null, '', '/about');
+        }
+        return;
+      }
+
+      // Priority 6: Contact route
+      if (pathname === '/contact' || hash === 'contact') {
         setCurrentPage('contact');
         trackPageView('/contact');
-      } else if (hash.startsWith('services/')) {
-        const sId = hash.replace('services/', '');
-        setSelectedServiceId(sId);
-        setCurrentPage('services');
-        trackPageView('/services');
+        if (hash === 'contact') {
+          window.history.replaceState(null, '', '/contact');
+        }
+        return;
+      }
+
+      // Default: Home route
+      setCurrentPage('home');
+      trackPageView('/home');
+      if (hash === 'home' || pathname === '/home') {
+        window.history.replaceState(null, '', '/');
       }
     };
 
-    parseHash();
-    window.addEventListener('hashchange', parseHash);
-    return () => window.removeEventListener('hashchange', parseHash);
+    parseUrl();
+    window.addEventListener('popstate', parseUrl);
+    window.addEventListener('hashchange', parseUrl);
+    return () => {
+      window.removeEventListener('popstate', parseUrl);
+      window.removeEventListener('hashchange', parseUrl);
+    };
   }, []);
 
   // Dynamic SEO page title and robots indexing synchronization
@@ -129,7 +189,7 @@ function PortfolioApp() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
         e.preventDefault();
-        window.location.hash = '#admin';
+        navigateTo('admin');
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -139,15 +199,26 @@ function PortfolioApp() {
   const navigateTo = (page: PageView, sectionId?: string) => {
     setCurrentPage(page);
 
-    if (page === 'home') {
-      window.location.hash = sectionId ? `#${sectionId}` : '#home';
-      trackPageView(sectionId ? `/home#${sectionId}` : '/home');
+    let targetUrl = '/';
+    if (page === 'admin') {
+      targetUrl = '/admin';
+      verifyAuth();
     } else if (page === 'case-study') {
-      window.location.hash = `#case-study/${selectedProjectId}`;
+      targetUrl = `/case-study/${selectedProjectId}`;
       trackPageView(`/case-study/${selectedProjectId}`, selectedProjectId);
+    } else if (page === 'home') {
+      targetUrl = sectionId ? `/#${sectionId}` : '/';
+      trackPageView(sectionId ? `/home#${sectionId}` : '/home');
     } else {
-      window.location.hash = `#${page}`;
+      targetUrl = `/${page}`;
       trackPageView(`/${page}`);
+    }
+
+    if (
+      window.location.pathname !== targetUrl &&
+      window.location.pathname + window.location.hash !== targetUrl
+    ) {
+      window.history.pushState(null, '', targetUrl);
     }
 
     if (sectionId) {
@@ -165,7 +236,7 @@ function PortfolioApp() {
   const handleOpenCaseStudy = (projectId: string) => {
     setSelectedProjectId(projectId);
     setCurrentPage('case-study');
-    window.location.hash = `#case-study/${projectId}`;
+    window.history.pushState(null, '', `/case-study/${projectId}`);
     trackPageView(`/case-study/${projectId}`, projectId);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -173,7 +244,7 @@ function PortfolioApp() {
   const handleOpenLiveSandbox = (projectId: string) => {
     setSelectedProjectId(projectId);
     setCurrentPage('work');
-    window.location.hash = `#work`;
+    window.history.pushState(null, '', `/work#${projectId}`);
     trackPageView(`/work#${projectId}`, projectId);
     setTimeout(() => {
       const el = document.getElementById(projectId);
@@ -186,7 +257,7 @@ function PortfolioApp() {
   const handleSelectServiceForContact = (serviceId: string) => {
     setSelectedServiceId(serviceId);
     setCurrentPage('contact');
-    window.location.hash = '#contact';
+    window.history.pushState(null, '', '/contact');
     trackPageView('/contact');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -195,8 +266,7 @@ function PortfolioApp() {
   const handleAdminLogout = async () => {
     await adminApi.logout();
     setAdminUser(null);
-    window.location.hash = '#home';
-    setCurrentPage('home');
+    navigateTo('home');
   };
 
   // If currently in Admin Mode
@@ -216,8 +286,7 @@ function PortfolioApp() {
             setAdminUser(user);
           }}
           onBackToPublicSite={() => {
-            window.location.hash = '#home';
-            setCurrentPage('home');
+            navigateTo('home');
           }}
         />
       );
@@ -228,8 +297,7 @@ function PortfolioApp() {
         user={adminUser}
         onLogout={handleAdminLogout}
         onViewPublicSite={() => {
-          window.location.hash = '#home';
-          setCurrentPage('home');
+          navigateTo('home');
         }}
         onContentUpdated={() => {
           refreshPublicData();

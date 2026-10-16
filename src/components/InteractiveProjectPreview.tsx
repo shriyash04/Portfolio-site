@@ -190,6 +190,20 @@ export const InteractiveProjectPreview: React.FC<InteractiveProjectPreviewProps>
             </button>
           </div>
 
+          {project.liveDemoUrl &&
+          (project.liveDemoUrl.startsWith('http://') || project.liveDemoUrl.startsWith('https://')) && (
+            <a
+              href={project.liveDemoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-3 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 hover:text-emerald-200 border border-emerald-500/30 text-xs font-semibold rounded-md transition-colors flex items-center gap-1.5"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span>See Live</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          )}
+
           <button
             onClick={() => onOpenCaseStudy(project.id)}
             className="px-3 py-1.5 bg-white/5 hover:bg-white/10 text-white text-xs font-medium rounded-md transition-colors flex items-center gap-1 border border-white/[0.08]"

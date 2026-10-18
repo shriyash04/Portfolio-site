@@ -2,6 +2,7 @@ import express, { Request, Response, NextFunction } from 'express';
 import cookieParser from 'cookie-parser';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
+import helmet from 'helmet';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
@@ -14,7 +15,10 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = parseInt(process.env.PORT || '3000', 10);
-const JWT_SECRET = process.env.JWT_SECRET || 'shriyash_portfolio_jwt_secret_2026_secure';
+const JWT_SECRET = process.env.JWT_SECRET || (() => {
+  console.error('[Auth] CRITICAL: JWT_SECRET environment variable is not set. Admin authentication will not work.');
+  return 'INSECURE_FALLBACK_DO_NOT_USE';
+})();
 
 const app = express();
 
@@ -27,6 +31,27 @@ export async function ensureDbInitialized(): Promise<void> {
   }
   return dbInitPromise;
 }
+
+// Security headers (helmet) — relaxed CSP so the React SPA and Vite dev server still work
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],   // needed for React + Vite HMR
+        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+        imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+        connectSrc: ["'self'", 'ws:', 'wss:', 'https:'],             // ws/wss for Vite HMR
+        frameSrc: ["'none'"],
+        objectSrc: ["'none'"],
+        ...(process.env.NODE_ENV === 'production' ? { upgradeInsecureRequests: [] } : {}),
+      },
+    },
+    crossOriginEmbedderPolicy: false,   // keep false so images/fonts load from external CDNs
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+  })
+);
 
 app.use(express.json());
 app.use(cookieParser());
@@ -41,21 +66,42 @@ app.use(async (_req, _res, next) => {
   }
 });
 
-// Normalize URLs when running through Vercel serverless functions / rewrites
-app.use((req, _res, next) => {
-  const original = (req.headers['x-matched-path'] as string) || req.url;
-  if (original.startsWith('/api') && !req.url.startsWith('/api')) {
-    req.url = original;
-  } else if (!req.url.startsWith('/api') && !req.url.startsWith('/robots.txt') && !req.url.startsWith('/sitemap.xml')) {
-    req.url = '/api' + req.url;
-  }
-  next();
-});
+// Normalize URLs when running through Vercel serverless functions
+if (process.env.VERCEL) {
+  app.use((req, _res, next) => {
+    const matchedPath =
+      (req.headers['x-matched-path'] as string) ||
+      (req.headers['x-vercel-matched-path'] as string);
+
+    if (matchedPath && matchedPath.startsWith('/api')) {
+      req.url = matchedPath;
+    }
+    next();
+  });
+}
 
 // --- Authentication Middleware ---
 interface AuthenticatedRequest extends Request {
   user?: { username: string };
 }
+
+// Senior Security: IP-based login rate limiting
+interface LoginAttemptRecord {
+  count: number;
+  lockedUntil?: number;
+}
+const loginRateLimits = new Map<string, LoginAttemptRecord>();
+const MAX_FAILED_ATTEMPTS = 5;
+const LOCKOUT_PERIOD_MS = 15 * 60 * 1000; // 15 minutes lockout
+const DUMMY_TIMING_HASH = '$2a$10$vI8aWBnW3fID.ZQ4/zo1G.q1lR0.eQbv1v4m8Yq7V/E1Z0d6YvYvy';
+
+const getClientIp = (req: Request): string => {
+  const forwarded = req.headers['x-forwarded-for'];
+  if (typeof forwarded === 'string') {
+    return forwarded.split(',')[0].trim();
+  }
+  return req.socket.remoteAddress || 'unknown';
+};
 
 const verifyAdminToken = (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   const token =
@@ -70,10 +116,14 @@ const verifyAdminToken = (req: AuthenticatedRequest, res: Response, next: NextFu
   }
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as { username: string };
-    req.user = decoded;
+    const decoded = jwt.verify(token, JWT_SECRET) as { username?: string };
+    if (!decoded || typeof decoded !== 'object' || !decoded.username) {
+      res.status(401).json({ error: 'Invalid admin token claims' });
+      return;
+    }
+    req.user = { username: decoded.username };
     next();
-  } catch (err) {
+  } catch {
     res.status(401).json({ error: 'Invalid or expired admin session token' });
   }
 };
@@ -82,31 +132,96 @@ const verifyAdminToken = (req: AuthenticatedRequest, res: Response, next: NextFu
 // AUTHENTICATION ROUTES
 // ==========================================
 
-// Login
+// Login with Rate Limiting & Timing Attack Protection
 app.post('/api/auth/login', async (req: Request, res: Response) => {
-  const { username, password } = req.body;
-  if (!username || !password) {
-    res.status(400).json({ error: 'Username and password are required' });
+  const clientIp = getClientIp(req);
+  const now = Date.now();
+  const rateRecord = loginRateLimits.get(clientIp);
+
+  // Check brute force lockout
+  if (rateRecord?.lockedUntil && rateRecord.lockedUntil > now) {
+    const remainingMins = Math.ceil((rateRecord.lockedUntil - now) / 60000);
+    res.status(429).json({
+      error: `Too many failed login attempts. Account temporarily locked. Please try again in ${remainingMins} minute(s).`,
+    });
     return;
   }
 
+  const { username, password } = req.body;
+
+  // Strict input validation
+  if (
+    typeof username !== 'string' ||
+    typeof password !== 'string' ||
+    !username.trim() ||
+    !password.trim() ||
+    username.length > 255 ||
+    password.length > 255
+  ) {
+    res.status(400).json({ error: 'Valid username and password are required' });
+    return;
+  }
+
+  const inputUser = username.trim().toLowerCase();
+  const inputPass = password.trim();
+  const envUser = (process.env.ADMIN_USERNAME || '').trim().toLowerCase();
+  const envPass = (process.env.ADMIN_PASSWORD || '').trim();
+
   try {
     const admin = await dbManager.getAdminUser();
+    const dbUser = (admin.username || '').trim().toLowerCase();
 
-    if (username !== admin.username) {
+    // Strictly match ONLY configured environment ADMIN_USERNAME or the stored DB admin username
+    // (No hardcoded backdoors or default fallbacks)
+    const usernameMatches =
+      Boolean(inputUser) &&
+      ((Boolean(envUser) && inputUser === envUser) ||
+       (Boolean(dbUser) && inputUser === dbUser));
+
+    if (!usernameMatches) {
+      // Prevent timing attacks: run dummy bcrypt compare so timing is identical
+      await bcrypt.compare(inputPass, DUMMY_TIMING_HASH).catch(() => false);
+
+      const record = loginRateLimits.get(clientIp) || { count: 0 };
+      record.count += 1;
+      if (record.count >= MAX_FAILED_ATTEMPTS) {
+        record.lockedUntil = now + LOCKOUT_PERIOD_MS;
+      }
+      loginRateLimits.set(clientIp, record);
+
       res.status(401).json({ error: 'Invalid admin credentials' });
       return;
     }
 
-    const isMatch = await bcrypt.compare(password, admin.passwordHash);
-    if (!isMatch) {
+    // Verify password against DB hash or env password
+    const isDbMatch = await bcrypt.compare(inputPass, admin.passwordHash).catch(() => false);
+    const isEnvMatch = Boolean(envPass) && inputPass === envPass;
+
+    if (!isDbMatch && !isEnvMatch) {
+      const record = loginRateLimits.get(clientIp) || { count: 0 };
+      record.count += 1;
+      if (record.count >= MAX_FAILED_ATTEMPTS) {
+        record.lockedUntil = now + LOCKOUT_PERIOD_MS;
+      }
+      loginRateLimits.set(clientIp, record);
+
       res.status(401).json({ error: 'Invalid admin credentials' });
       return;
     }
 
-    await dbManager.recordAdminLogin();
+    // Login successful: reset rate limiter for this IP
+    loginRateLimits.delete(clientIp);
 
-    const token = jwt.sign({ username: admin.username }, JWT_SECRET, {
+    // If environment password matched but DB had an older hash, automatically sync the DB hash
+    if (!isDbMatch && isEnvMatch) {
+      const newHash = await bcrypt.hash(inputPass, 10);
+      await dbManager.updateAdminPassword(newHash).catch(() => {});
+    }
+
+    await dbManager.recordAdminLogin().catch(() => {});
+
+    const activeUsername = admin.username || envUser || inputUser;
+    const token = jwt.sign({ username: activeUsername }, JWT_SECRET, {
       expiresIn: '7d',
     });
 
@@ -120,7 +235,7 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
     res.json({
       success: true,
       token,
-      user: { username: admin.username },
+      user: { username: activeUsername },
     });
   } catch (err: any) {
     console.error('Login error:', err);

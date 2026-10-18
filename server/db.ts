@@ -4,11 +4,11 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const adminUsername = process.env.ADMIN_USERNAME || 'shriyash';
-const adminPassword = process.env.ADMIN_PASSWORD || 'shriyash2026';
+const adminUsername = (process.env.ADMIN_USERNAME || '').trim();
+const adminPassword = (process.env.ADMIN_PASSWORD || '').trim();
 
-if (!process.env.ADMIN_USERNAME || !process.env.ADMIN_PASSWORD) {
-  console.warn('[DB Config] ADMIN_USERNAME or ADMIN_PASSWORD not detected in environment, using default fallback.');
+if (!adminUsername || !adminPassword) {
+  console.error('[DB Config] CRITICAL: ADMIN_USERNAME or ADMIN_PASSWORD environment variables are not set. Admin login will be disabled.');
 }
 
 export interface StoredProject {
@@ -882,7 +882,7 @@ class SupabaseDatabaseManager {
       }
 
       // 5. Admin user check & seed
-      
+
       const { data: adminData, error: adminErr } = await this.supabase
         .from('admin_users')
         .select('username')
@@ -909,7 +909,7 @@ class SupabaseDatabaseManager {
 
   // --- Auth operations ---
   public async getAdminUser(): Promise<{ username: string; passwordHash: string; lastLogin?: string }> {
-    
+
 
     if (this.supabase) {
       try {
@@ -935,7 +935,7 @@ class SupabaseDatabaseManager {
   }
 
   public async updateAdminPassword(newPasswordHash: string): Promise<void> {
-    
+
 
     if (this.supabase) {
       try {
@@ -953,7 +953,7 @@ class SupabaseDatabaseManager {
   }
 
   public async recordAdminLogin(): Promise<void> {
-    
+
     const now = new Date().toISOString();
 
     if (this.supabase) {

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { adminApi } from '../services/adminApi';
-import { ShieldCheck, Lock, User, ArrowLeft, ArrowRight, KeyRound } from 'lucide-react';
+import { ShieldCheck, Lock, User, ArrowLeft, ArrowRight, KeyRound, Eye, EyeOff } from 'lucide-react';
 
 interface AdminLoginProps {
   onLoginSuccess: (user: { username: string }) => void;
@@ -8,8 +8,9 @@ interface AdminLoginProps {
 }
 
 export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onBackToPublicSite }) => {
-  const [username, setUsername] = useState('shriyash');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -19,10 +20,11 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onBackTo
     setLoading(true);
 
     try {
-      const data = await adminApi.login(username, password);
+      const data = await adminApi.login(username.trim(), password.trim());
       onLoginSuccess(data.user);
     } catch (err: any) {
       setError(err.message || 'Invalid username or password');
+      setPassword(''); // Security: wipe password on failed attempt
     } finally {
       setLoading(false);
     }
@@ -65,16 +67,17 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onBackTo
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
               <label className="block text-xs font-medium text-neutral-300">
-                Admin Username
+                Admin Username / Email
               </label>
               <div className="relative">
                 <input
                   type="text"
                   required
+                  autoComplete="username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   className="w-full pl-9 pr-3.5 py-2.5 bg-[#181B22] border border-white/10 rounded-md text-sm text-white focus:outline-none focus:border-white transition-colors"
-                  placeholder="Username"
+                  placeholder="e.g. example@gmail.com"
                 />
                 <User className="w-4 h-4 text-neutral-500 absolute left-3 top-3" />
               </div>
@@ -86,14 +89,23 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onBackTo
               </label>
               <div className="relative">
                 <input
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   required
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-9 pr-3.5 py-2.5 bg-[#181B22] border border-white/10 rounded-md text-sm text-white focus:outline-none focus:border-white transition-colors"
+                  className="w-full pl-9 pr-10 py-2.5 bg-[#181B22] border border-white/10 rounded-md text-sm text-white focus:outline-none focus:border-white transition-colors"
                   placeholder="••••••••••••"
                 />
-                <KeyRound className="w-4 h-4 text-neutral-500 absolute left-3 top-3" />
+                <KeyRound className="w-4 h-4 text-neutral-500 absolute left-3 top-3 pointer-events-none" />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-2.5 text-neutral-400 hover:text-white transition-colors cursor-pointer p-0.5"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
             </div>
 
@@ -113,15 +125,14 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onLoginSuccess, onBackTo
             </button>
           </form>
 
-          {/* Setup / Access Note for the Owner */}
-          <div className="pt-4 border-t border-white/[0.06] text-[11px] text-neutral-400 space-y-1.5 bg-black/20 p-3 rounded-lg border border-white/[0.04]">
+          {/* Security Notice */}
+          <div className="pt-4 border-t border-white/[0.06] text-[11px] text-neutral-400 space-y-1 bg-black/20 p-3 rounded-lg border border-white/[0.04]">
             <span className="font-semibold text-neutral-300 flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              Default Credentials Notice:
+              Authorized Access Only
             </span>
-            <p className="text-neutral-400">
-              Default owner credentials: <strong className="text-white">shriyash</strong>{' '}
-              <strong className="text-white"></strong>. You can change your password anytime inside the Settings tab.
+            <p className="text-neutral-400 text-[10px]">
+              This control panel is restricted to verified administrators. All authentication attempts and IP addresses are monitored.
             </p>
           </div>
         </div>

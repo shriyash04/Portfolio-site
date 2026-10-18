@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { adminApi } from '../../services/adminApi';
-import { Save, Lock, ShieldCheck, KeyRound, Check, RefreshCw } from 'lucide-react';
+import { Save, Lock, ShieldCheck, KeyRound, Check, RefreshCw, Eye, EyeOff } from 'lucide-react';
 
 interface SettingsTabProps {
   onNotify: (type: 'success' | 'error', text: string) => void;
@@ -16,6 +16,9 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({ onNotify }) => {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
 
   const fetchSettings = async () => {
@@ -167,38 +170,68 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({ onNotify }) => {
         <form onSubmit={handleChangePassword} className="space-y-4 max-w-md">
           <div className="space-y-1">
             <label className="text-neutral-300 font-medium">Current Password *</label>
-            <input
-              type="password"
-              required
-              placeholder="••••••••••••"
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full p-2.5 bg-[#181B22] border border-white/10 rounded text-white"
-            />
+            <div className="relative">
+              <input
+                type={showCurrentPassword ? 'text' : 'password'}
+                required
+                placeholder="••••••••••••"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                className="w-full p-2.5 pr-10 bg-[#181B22] border border-white/10 rounded text-white focus:outline-none focus:border-white transition-colors"
+              />
+              <button
+                type="button"
+                onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                className="absolute right-3 top-2.5 text-neutral-400 hover:text-white transition-colors cursor-pointer p-0.5"
+                aria-label={showCurrentPassword ? 'Hide password' : 'Show password'}
+              >
+                {showCurrentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
 
           <div className="space-y-1">
             <label className="text-neutral-300 font-medium">New Password (min 8 chars) *</label>
-            <input
-              type="password"
-              required
-              placeholder="••••••••••••"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              className="w-full p-2.5 bg-[#181B22] border border-white/10 rounded text-white"
-            />
+            <div className="relative">
+              <input
+                type={showNewPassword ? 'text' : 'password'}
+                required
+                placeholder="••••••••••••"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className="w-full p-2.5 pr-10 bg-[#181B22] border border-white/10 rounded text-white focus:outline-none focus:border-white transition-colors"
+              />
+              <button
+                type="button"
+                onClick={() => setShowNewPassword(!showNewPassword)}
+                className="absolute right-3 top-2.5 text-neutral-400 hover:text-white transition-colors cursor-pointer p-0.5"
+                aria-label={showNewPassword ? 'Hide password' : 'Show password'}
+              >
+                {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
 
           <div className="space-y-1">
             <label className="text-neutral-300 font-medium">Confirm New Password *</label>
-            <input
-              type="password"
-              required
-              placeholder="••••••••••••"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full p-2.5 bg-[#181B22] border border-white/10 rounded text-white"
-            />
+            <div className="relative">
+              <input
+                type={showConfirmPassword ? 'text' : 'password'}
+                required
+                placeholder="••••••••••••"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className="w-full p-2.5 pr-10 bg-[#181B22] border border-white/10 rounded text-white focus:outline-none focus:border-white transition-colors"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                className="absolute right-3 top-2.5 text-neutral-400 hover:text-white transition-colors cursor-pointer p-0.5"
+                aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+              >
+                {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
 
           <button

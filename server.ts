@@ -781,8 +781,23 @@ async function startServer() {
 
   if (process.env.NODE_ENV === 'production') {
     const distPath = path.resolve(__dirname, 'dist');
-    app.use(express.static(distPath));
-    app.get('*', (_req, res) => {
+    app.use(
+      express.static(distPath, {
+        setHeaders: (res, filePath) => {
+          if (filePath.endsWith('.html')) {
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+          }
+        },
+      })
+    );
+
+    app.get('*', (req, res) => {
+      // Don't fallback to index.html for missing static files to prevent MIME-type errors
+      if (req.path.startsWith('/assets/') || req.path.startsWith('/images/')) {
+        res.status(404).send('Asset not found');
+        return;
+      }
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.sendFile(path.resolve(distPath, 'index.html'));
     });
   } else {

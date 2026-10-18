@@ -56,7 +56,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
         className="group rounded-2xl overflow-hidden bg-[#181B22] border border-white/[0.08] hover:border-white/20 aspect-[16/9] transition-all shadow-[0_15px_45px_rgba(0,0,0,0.6)]"
       >
         <img
-          src="/src/assets/images/studio_workspace_hero_1791226167801.jpg"
+          src="/images/studio_workspace_hero_1791226167801.jpg"
           alt="Shriyash Khot freelance web developer & designer workspace"
           className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.025]"
           loading="lazy"

@@ -170,8 +170,8 @@ export const DEFAULT_DB: PortfolioDatabase = {
       badgeLabel: 'Self-initiated concept / Portfolio project',
       category: 'B2B Manufacturing · Digital Flagship',
       year: '2025',
-      heroImage: '/src/assets/images/aarav_textiles_hero_1791226136053.jpg',
-      secondaryImage: '/src/assets/images/aarav_fabric_detail_1791226178784.jpg',
+      heroImage: '/images/aarav_textiles_hero_1791226136053.jpg',
+      secondaryImage: '/images/aarav_fabric_detail_1791226178784.jpg',
       overview:
         'A digital concept platform built for modern industrial textile manufacturers. Designed to replace outdated brochureware with a streamlined B2B buyer experience—enabling global procurement teams, fashion labels, and hospitality sourcing managers to explore fabric compositions, technical specifications, and request physical swatch samples with ease.',
       problemOpportunity:
@@ -253,8 +253,8 @@ export const DEFAULT_DB: PortfolioDatabase = {
       badgeLabel: 'Self-initiated concept / Portfolio project',
       category: 'Architecture & Spatial Design · Editorial Identity',
       year: '2025',
-      heroImage: '/src/assets/images/atelier_forma_hero_1791226155898.jpg',
-      secondaryImage: '/src/assets/images/studio_workspace_hero_1791226167801.jpg',
+      heroImage: '/images/atelier_forma_hero_1791226155898.jpg',
+      secondaryImage: '/images/studio_workspace_hero_1791226167801.jpg',
       overview:
         'A bespoke editorial portfolio designed for high-end interior architecture and spatial design studios. Built to evoke the tactile calm and monolithic materiality of architectural spaces through expansive visual pacing, asymmetric typography, and material palette showcases.',
       problemOpportunity:
@@ -559,7 +559,7 @@ export const DEFAULT_DB: PortfolioDatabase = {
     {
       id: 'm1',
       title: 'Aarav Textiles Hero Architecture',
-      url: '/src/assets/images/aarav_textiles_hero_1791226136053.jpg',
+      url: '/images/aarav_textiles_hero_1791226136053.jpg',
       category: 'Projects',
       createdAt: '2026-10-05T12:00:00Z',
       dimensions: '1920x1080',
@@ -567,7 +567,7 @@ export const DEFAULT_DB: PortfolioDatabase = {
     {
       id: 'm2',
       title: 'Atelier Forma Studio Pavilion',
-      url: '/src/assets/images/atelier_forma_hero_1791226155898.jpg',
+      url: '/images/atelier_forma_hero_1791226155898.jpg',
       category: 'Projects',
       createdAt: '2026-10-05T12:00:00Z',
       dimensions: '1920x1080',
@@ -575,7 +575,7 @@ export const DEFAULT_DB: PortfolioDatabase = {
     {
       id: 'm3',
       title: 'Shriyash Khot Studio Workspace',
-      url: '/src/assets/images/studio_workspace_hero_1791226167801.jpg',
+      url: '/images/studio_workspace_hero_1791226167801.jpg',
       category: 'Studio',
       createdAt: '2026-10-05T12:00:00Z',
       dimensions: '1920x1080',
@@ -583,7 +583,7 @@ export const DEFAULT_DB: PortfolioDatabase = {
     {
       id: 'm4',
       title: 'Aarav Fabric Texture Weave',
-      url: '/src/assets/images/aarav_fabric_detail_1791226178784.jpg',
+      url: '/images/aarav_fabric_detail_1791226178784.jpg',
       category: 'Projects',
       createdAt: '2026-10-05T12:00:00Z',
       dimensions: '1440x1080',

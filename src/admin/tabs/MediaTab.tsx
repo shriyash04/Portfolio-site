@@ -202,7 +202,7 @@ export const MediaTab: React.FC<MediaTabProps> = ({ onNotify }) => {
                 <input
                   type="text"
                   required
-                  placeholder="/src/assets/images/... or https://..."
+                  placeholder="/images/... or https://..."
                   value={newUrl}
                   onChange={(e) => setNewUrl(e.target.value)}
                   className="w-full p-2 bg-[#181B22] border border-white/10 rounded text-white font-mono text-[11px]"

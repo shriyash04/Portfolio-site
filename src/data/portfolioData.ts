@@ -26,8 +26,8 @@ export const PROJECTS: Project[] = [
     badgeLabel: 'Self-initiated concept / Portfolio project',
     category: 'B2B Manufacturing · Digital Flagship',
     year: '2025',
-    heroImage: '/src/assets/images/aarav_textiles_hero_1791226136053.jpg',
-    secondaryImage: '/src/assets/images/aarav_fabric_detail_1791226178784.jpg',
+    heroImage: '/images/aarav_textiles_hero_1791226136053.jpg',
+    secondaryImage: '/images/aarav_fabric_detail_1791226178784.jpg',
     overview:
       'A digital concept platform built for modern industrial textile manufacturers. Designed to replace outdated brochureware with a streamlined B2B buyer experience—enabling global procurement teams, fashion labels, and hospitality sourcing managers to explore fabric compositions, technical specifications, and request physical swatch samples with ease.',
     problemOpportunity:
@@ -105,8 +105,8 @@ export const PROJECTS: Project[] = [
     badgeLabel: 'Self-initiated concept / Portfolio project',
     category: 'Architecture & Spatial Design · Studio Website',
     year: '2025',
-    heroImage: '/src/assets/images/atelier_forma_hero_1791226155898.jpg',
-    secondaryImage: '/src/assets/images/studio_workspace_hero_1791226167801.jpg',
+    heroImage: '/images/atelier_forma_hero_1791226155898.jpg',
+    secondaryImage: '/images/studio_workspace_hero_1791226167801.jpg',
     overview:
       'A refined studio website concept crafted for an elite residential and commercial interior architecture practice. The objective was to convey spatial restraint, material intelligence, and architectural pedigree through an uncompromising editorial layout that elevates the firm above conventional agency templates.',
     problemOpportunity:

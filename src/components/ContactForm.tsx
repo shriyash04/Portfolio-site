@@ -181,7 +181,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialService }) => {
               </div>
               <div>
                 <span className="block text-[11px] text-emerald-400 font-mono">FAST TRACK · WHATSAPP</span>
-                <span className="text-sm font-semibold text-white">Chat on WhatsApp ({personalInfo.phone || '9119432617'})</span>
+                <span className="text-sm font-semibold text-white">Chat on WhatsApp</span>
               </div>
             </div>
             <ArrowUpRight className="w-4 h-4 text-neutral-400 group-hover:text-emerald-400 transition-colors" />
@@ -337,9 +337,8 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialService }) => {
                   placeholder="e.g. Vikram Mehta"
                   value={formData.fullName}
                   onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                  className={`w-full px-3.5 py-2.5 bg-[#16181F] border rounded-md text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-white transition-colors ${
-                    errors.fullName ? 'border-red-500' : 'border-white/10'
-                  }`}
+                  className={`w-full px-3.5 py-2.5 bg-[#16181F] border rounded-md text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-white transition-colors ${errors.fullName ? 'border-red-500' : 'border-white/10'
+                    }`}
                 />
                 {errors.fullName && (
                   <p className="text-[11px] text-red-400">{errors.fullName}</p>
@@ -356,9 +355,8 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialService }) => {
                   placeholder="e.g. vikram@studioforma.com"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className={`w-full px-3.5 py-2.5 bg-[#16181F] border rounded-md text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-white transition-colors ${
-                    errors.email ? 'border-red-500' : 'border-white/10'
-                  }`}
+                  className={`w-full px-3.5 py-2.5 bg-[#16181F] border rounded-md text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-white transition-colors ${errors.email ? 'border-red-500' : 'border-white/10'
+                    }`}
                 />
                 {errors.email && <p className="text-[11px] text-red-400">{errors.email}</p>}
               </div>
@@ -457,9 +455,8 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialService }) => {
                 placeholder="What does your company do? What is the main problem with your current website or online presence? What outcome are you looking to achieve?"
                 value={formData.projectSummary}
                 onChange={(e) => setFormData({ ...formData, projectSummary: e.target.value })}
-                className={`w-full px-3.5 py-2.5 bg-[#16181F] border rounded-md text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-white transition-colors ${
-                  errors.projectSummary ? 'border-red-500' : 'border-white/10'
-                }`}
+                className={`w-full px-3.5 py-2.5 bg-[#16181F] border rounded-md text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-white transition-colors ${errors.projectSummary ? 'border-red-500' : 'border-white/10'
+                  }`}
               />
               {errors.projectSummary && (
                 <p className="text-[11px] text-red-400">{errors.projectSummary}</p>

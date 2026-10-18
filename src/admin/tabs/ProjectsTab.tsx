@@ -61,7 +61,7 @@ export const ProjectsTab: React.FC<ProjectsTabProps> = ({ onNotify }) => {
       badgeLabel: 'Self-initiated concept / Portfolio project',
       category: 'B2B & Business Platform',
       year: String(new Date().getFullYear()),
-      heroImage: '/src/assets/images/studio_workspace_hero_1791226167801.jpg',
+      heroImage: '/images/studio_workspace_hero_1791226167801.jpg',
       secondaryImage: '',
       overview: '',
       problemOpportunity: '',

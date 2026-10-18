@@ -6,7 +6,6 @@ import helmet from 'helmet';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
-import { createServer as createViteServer } from 'vite';
 import { dbManager, StoredEnquiry } from './server/db.js';
 
 dotenv.config();
@@ -916,7 +915,8 @@ async function startServer() {
       res.sendFile(path.resolve(distPath, 'index.html'));
     });
   } else {
-    // Development mode with Vite middleware
+    // Development mode with Vite middleware (dynamic import — vite is a devDependency)
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true, hmr: process.env.DISABLE_HMR !== 'true' },
       appType: 'spa',

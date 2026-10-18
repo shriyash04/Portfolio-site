@@ -18,8 +18,28 @@ const JWT_SECRET = process.env.JWT_SECRET || 'shriyash_portfolio_jwt_secret_2026
 
 const app = express();
 
+let dbInitPromise: Promise<void> | null = null;
+export async function ensureDbInitialized(): Promise<void> {
+  if (!dbInitPromise) {
+    dbInitPromise = dbManager.init().catch((err) => {
+      console.error('Database initialization error:', err);
+    });
+  }
+  return dbInitPromise;
+}
+
 app.use(express.json());
 app.use(cookieParser());
+
+// Ensure database is ready before processing requests
+app.use(async (_req, _res, next) => {
+  try {
+    await ensureDbInitialized();
+    next();
+  } catch {
+    next();
+  }
+});
 
 // Normalize URLs when running through Vercel serverless functions / rewrites
 app.use((req, _res, next) => {
@@ -754,17 +774,6 @@ app.put('/api/admin/settings', verifyAdminToken, async (req: AuthenticatedReques
 // ==========================================
 // STATIC ASSETS & VITE INTEGRATION
 // ==========================================
-
-let dbInitPromise: Promise<void> | null = null;
-
-export async function ensureDbInitialized(): Promise<void> {
-  if (!dbInitPromise) {
-    dbInitPromise = dbManager.init().catch((err) => {
-      console.error('Database initialization error:', err);
-    });
-  }
-  return dbInitPromise;
-}
 
 async function startServer() {
   // Initialize database and synchronize schemas / seed data

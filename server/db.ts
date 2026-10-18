@@ -4,11 +4,11 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const adminUsername = process.env.ADMIN_USERNAME;
-const adminPassword = process.env.ADMIN_PASSWORD;
+const adminUsername = process.env.ADMIN_USERNAME || 'shriyash';
+const adminPassword = process.env.ADMIN_PASSWORD || 'shriyash2026';
 
-if (!adminUsername || !adminPassword) {
-  throw new Error('ADMIN_USERNAME and ADMIN_PASSWORD must be configured');
+if (!process.env.ADMIN_USERNAME || !process.env.ADMIN_PASSWORD) {
+  console.warn('[DB Config] ADMIN_USERNAME or ADMIN_PASSWORD not detected in environment, using default fallback.');
 }
 
 export interface StoredProject {

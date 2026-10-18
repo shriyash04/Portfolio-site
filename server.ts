@@ -21,6 +21,17 @@ const app = express();
 app.use(express.json());
 app.use(cookieParser());
 
+// Normalize URLs when running through Vercel serverless functions / rewrites
+app.use((req, _res, next) => {
+  const original = (req.headers['x-matched-path'] as string) || req.url;
+  if (original.startsWith('/api') && !req.url.startsWith('/api')) {
+    req.url = original;
+  } else if (!req.url.startsWith('/api') && !req.url.startsWith('/robots.txt') && !req.url.startsWith('/sitemap.xml')) {
+    req.url = '/api' + req.url;
+  }
+  next();
+});
+
 // --- Authentication Middleware ---
 interface AuthenticatedRequest extends Request {
   user?: { username: string };
@@ -744,9 +755,20 @@ app.put('/api/admin/settings', verifyAdminToken, async (req: AuthenticatedReques
 // STATIC ASSETS & VITE INTEGRATION
 // ==========================================
 
+let dbInitPromise: Promise<void> | null = null;
+
+export async function ensureDbInitialized(): Promise<void> {
+  if (!dbInitPromise) {
+    dbInitPromise = dbManager.init().catch((err) => {
+      console.error('Database initialization error:', err);
+    });
+  }
+  return dbInitPromise;
+}
+
 async function startServer() {
   // Initialize database and synchronize schemas / seed data
-  await dbManager.init();
+  await ensureDbInitialized();
 
   if (process.env.NODE_ENV === 'production') {
     const distPath = path.resolve(__dirname, 'dist');
@@ -768,7 +790,13 @@ async function startServer() {
   });
 }
 
-startServer().catch((err) => {
-  console.error('Fatal server startup error:', err);
-  process.exit(1);
-});
+// Only start standalone HTTP server when executed directly (not when running as a Vercel serverless function)
+if (!process.env.VERCEL) {
+  startServer().catch((err) => {
+    console.error('Fatal server startup error:', err);
+    process.exit(1);
+  });
+}
+
+export { app };
+export default app;

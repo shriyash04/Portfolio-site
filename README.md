@@ -213,7 +213,7 @@ Website:
 https://shriyashkhot.in/
 
 GitHub:  
-https://github.com/shriyashkhot
+https://github.com/shriyash04
 
 LinkedIn:  
 https://linkedin.com/in/shriyashkhot
